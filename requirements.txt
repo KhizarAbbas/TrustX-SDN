@@ -1,0 +1,20 @@
+# Core
+numpy>=1.26,<3
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+
+# AutoML search (notebook 1 only; needs a Java runtime, version 8-17)
+h2o>=3.46
+
+# Explanations (notebook 3 only)
+shap>=0.45
+lime>=0.2.0.1
+
+# Figures
+matplotlib>=3.8
+seaborn>=0.13
+
+# Notebooks
+jupyter
