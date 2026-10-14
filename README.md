@@ -88,32 +88,6 @@ All settings are in `CFG` at the top of `trustx_common.py`.
 
 
 
-## Notes on reproducing the numbers
-
-**The duplication finding comes first.** Before any model is fitted,
-`prepare()` reports the per-class count of exact duplicate feature vectors. On
-InSDN this is 46.3% overall and 98.8% for the DDoS class. Under a random split
-those duplicates straddle the partition, which is what produces the near-perfect
-DDoS results widely reported on this benchmark. Deduplication is on by default;
-pass `dedup=False` to `prepare()` to reproduce the inflated numbers.
-
-**Read the `gap` column** in `table_cv_results.csv`. It is the difference
-between the mean training and test accuracy. A healthy tree ensemble shows a
-visible positive gap. A gap near zero alongside accuracy near one means leakage
-is still present somewhere.
-
-**Host-based validation is not feasible on InSDN.** The attacker host has a
-fixed address, so source IP is confounded with attack class by testbed design.
-`StratifiedGroupKFold` leaves most folds with classes absent from training.
-The notebook reports which folds it skipped rather than silently averaging over
-the usable ones.
-
-**LIME is not deterministic.** It samples a local neighbourhood, so repeated
-runs on the same instance give different explanations. `table_lime_stability.csv`
-quantifies this. SHAP is deterministic given a fixed background and seed.
-
----
-
 ## Environment
 
 Developed on Python 3.11 with the versions pinned in `requirements.txt`.
