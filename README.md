@@ -27,7 +27,7 @@ partition. The results are reported on the disjoint remaining 70%. The selected
 configurations are therefore chosen without ever seeing the data they are scored
 on.
 
-**Blending, not stacking.** Base learners are fitted on 75% of each training
+**Blending.** Base learners are fitted on 75% of each training
 fold; their predicted probabilities on the disjoint 25% form the meta-features
 for a logistic-regression meta-learner. No sample contributes to both.
 `BlendingClassifier.blend_weights_` exposes the learned weights.
@@ -43,7 +43,6 @@ for a logistic-regression meta-learner. No sample contributes to both.
 | `2_evaluation.ipynb` | Cross-validated results, significance tests, ablation, alternative splits, timing, figures. |
 | `3_xai.ipynb` | SHAP and LIME, the deletion test, cross-method agreement, LIME stability. |
 
-Everything is written to `./results/` as CSV, JSON and PDF.
 
 ---
 
@@ -81,75 +80,13 @@ conda install -c conda-forge openjdk=17
 `1_automl_search.ipynb` is the only notebook that needs H2O or Java. Notebooks 2
 and 3 run on scikit-learn alone.
 
----
 
-## Run
-
-```
-1_automl_search.ipynb     # ~2 hours; optional, see below
-2_evaluation.ipynb        # the main results
-3_xai.ipynb               # explanations
-```
-
-The base learners the search returned (random forest, extra trees, gradient
-boosting) are hard-coded in `trustx_common.make_base()`, so **notebook 1 does
-not have to be rerun**. It is included so the selection can be reproduced and
-audited.
-
-For a fast trial run, set `CFG["SUBSAMPLE"] = 50000` in `trustx_common.py`.
-Results from a subsampled run are not the paper's results.
-
----
 
 ## Configuration
 
 All settings are in `CFG` at the top of `trustx_common.py`.
 
-| Key | Value | Meaning |
-|---|---|---|
-| `SEED` | 42 | Seeds every split, estimator and sampler |
-| `N_SPLITS`, `N_REPEATS` | 5, 2 | Repeated stratified CV: 5 × 2 = **10 fits** per model |
-| `SEARCH_FRAC` | 0.30 | Development partition for the AutoML search |
-| `K_FEATURES` | 30 | Features retained by mutual information, selected inside each fold |
-| `BLEND_SIZE` | 0.25 | Holdout carved from each training fold for the meta-learner |
-| `RARE_MIN` | 20 | Classes below this are excluded from scoring and reported descriptively |
-| `H2O_SORT_METRIC` | `mean_per_class_error` | Not accuracy: under a 7000:1 imbalance accuracy selects models that ignore the minority classes |
 
----
-
-## Output
-
-Written to `./results/`:
-
-```
-table_duplicates.csv              per-class duplicate feature vectors
-table_distribution.csv            class distribution after deduplication
-table_cv_results.csv              headline results, mean ± 95% CI
-table_significance.csv            Nadeau-Bengio corrected paired t-test
-table_mcnemar.csv                 McNemar on pooled out-of-fold predictions
-table_per_class.csv               per-class metrics with support counts
-table_fpr_fnr.csv                 per-class false positive / negative rates
-table_mcc.csv                     Matthews correlation coefficient
-table_ablation.csv                feature selection, balancing, each learner
-table_diversity.csv               agreement, Q-statistic, kappa between learners
-table_alternative_splits.csv      random, temporal and host-based protocols
-table_complexity.csv              training time, per-flow latency, model size
-blend_weights.json                the learned alpha, beta, gamma
-confusion_matrix.csv
-
-selected_features.csv             the 30 features retained
-shap_values.npz                   raw SHAP array
-shap_importance_by_class.csv      mean |SHAP| per feature per class
-table_deletion_curve.csv          faithfulness test
-table_shap_lime_agreement.csv     cross-method agreement
-table_lime_stability.csv          LIME run-to-run variation
-table_bfa_probe_shap.csv          attributions behind the brute-force confusion
-table_explanation_cost.csv        seconds per explanation
-
-fig_*.pdf                         all figures
-```
-
----
 
 ## Notes on reproducing the numbers
 
